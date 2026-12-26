@@ -18,12 +18,13 @@ payments as (
 
 customer_orders as (
 
-        select
+    select
         customer_id,
 
         min(order_date) as first_order,
         max(order_date) as most_recent_order,
-        count(order_id) as number_of_orders
+        count(order_id) as number_of_orders,
+        count(*) filter (where status = 'completed') as completed_order_count
     from orders
 
     group by customer_id
@@ -54,7 +55,8 @@ final as (
         customer_orders.first_order,
         customer_orders.most_recent_order,
         customer_orders.number_of_orders,
-        customer_payments.total_amount as customer_lifetime_value
+        customer_payments.total_amount as customer_lifetime_value,
+        coalesce(customer_orders.completed_order_count, 0) as completed_order_count
 
     from customers
 
