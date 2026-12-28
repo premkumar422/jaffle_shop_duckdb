@@ -1,22 +1,22 @@
-with customers as
+with customers as (
 
     select * from {{ ref('stg_customers') }}
 
 ),
 
-orders as
+orders as (
 
     select * from {{ ref('stg_orders') }}
 
 ),
 
-payments as
+payments as (
 
     select * from {{ ref('stg_payments') }}
 
 ),
 
-customer_orders as
+customer_orders as (
 
     select
         customer_id,
@@ -31,11 +31,11 @@ customer_orders as
 
 ),
 
-customer_payments as
+customer_payments as (
 
     select
         orders.customer_id,
-        sum(amount) as total_amount
+        sum(payment_amount) as total_amount
 
     from payments
 
@@ -46,7 +46,7 @@ customer_payments as
 
 ),
 
-final as
+final as (
 
     select
         customers.customer_id,
