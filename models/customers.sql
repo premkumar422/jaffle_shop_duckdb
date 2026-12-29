@@ -46,6 +46,18 @@ customer_payments as (
 
 ),
 
+customer_retained_payments as (
+
+    select
+        customer_id,
+        sum(retained_revenue) as customer_retained_revenue,
+        sum(qualifying_payment_count) as customer_qualifying_payment_count
+    from {{ ref('orders') }}
+
+    group by customer_id
+
+),
+
 final as (
 
     select
@@ -56,7 +68,9 @@ final as (
         customer_orders.most_recent_order,
         customer_orders.number_of_orders,
         customer_payments.total_amount as customer_lifetime_value,
-        coalesce(customer_orders.completed_order_count, 0) as completed_order_count
+        coalesce(customer_orders.completed_order_count, 0) as completed_order_count,
+        coalesce(customer_retained_payments.customer_retained_revenue, 0) as customer_retained_revenue,
+        coalesce(customer_retained_payments.customer_qualifying_payment_count, 0) as customer_qualifying_payment_count
 
     from customers
 
@@ -65,6 +79,9 @@ final as (
 
     left join customer_payments
         on  customers.customer_id = customer_payments.customer_id
+
+    left join customer_retained_payments
+        on customers.customer_id = customer_retained_payments.customer_id
 
 )
 
